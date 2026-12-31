@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Выбираем имя для питомца! 🐾</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FFF9F2',
+                        peach: {
+                            50: '#FFF4ED',
+                            100: '#FFE6D5',
+                            200: '#FFC9A8',
+                            400: '#FF9457',
+                            500: '#F97336',
+                            600: '#E55A1F',
+                        },
+                        mint: {
+                            50: '#F0FDF9',
+                            100: '#CCFBEF',
+                            500: '#2DD4BF',
+                            600: '#14B8A6',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 30px -5px rgba(249, 115, 54, 0.12)',
+                        'card': '0 4px 20px -2px rgba(92, 61, 46, 0.06)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FFF9F2;
+            background-image: radial-gradient(#FFE6D5 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #4A352A;
+        }
+
+        /* Плавная анимация прогресс-бара */
+        .progress-bar-fill {
+            transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Анимация всплытия сердечка/лапки */
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-28px) scale(1.4); opacity: 0; }
+        }
+        .animate-float-up {
+            animation: floatUp 0.6s ease-out forwards;
+        }
+
+        /* Анимация появления модальных окон и уведомлений */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+
+        /* Стили для скролла */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFF9F2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FFC9A8;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased pb-16">
+
+    <!-- Уведомление (Toast) -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden">
+        <div class="bg-[#4A352A] text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium animate-fade-in">
+            <span id="toast-icon">✅</span>
+            <span id="toast-message">Ссылка скопирована!</span>
+        </div>
+    </div>
+
+    <!-- Основной контейнер -->
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
+
+        <!-- Верхняя панель с кнопкой "Поделиться" -->
+        <div class="flex justify-between items-center mb-6">
+            <div class="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm px-3.5 py-1.5 rounded-full shadow-sm border border-peach-100 text-xs font-semibold text-peach-600">
+                <span class="w-2 h-2 rounded-full bg-mint-500 animate-pulse"></span>
+                <span>В реальном времени</span>
+            </div>
+            <button id="shareBtn" class="inline-flex items-center gap-2 bg-white hover:bg-peach-50 text-[#4A352A] font-semibold text-sm px-4 py-2 rounded-2xl shadow-card border border-peach-100 transition-all active:scale-95">
+                <svg class="w-4 h-4 text-peach-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
+                </svg>
+                <span>Поделиться ссылкой</span>
+            </button>
+        </div>
+
+        <!-- Карточка-приветствие и профиль питомца (редактируемая) -->
+        <header class="bg-white rounded-3xl p-6 sm:p-8 shadow-soft border border-peach-100 text-center mb-6 relative overflow-hidden">
+            <!-- Декоративные пятна -->
+            <div class="absolute -top-10 -left-10 w-32 h-32 bg-peach-50 rounded-full opacity-70 pointer-events-none"></div>
+            <div class="absolute -bottom-10 -right-10 w-32 h-32 bg-mint-50 rounded-full opacity-70 pointer-events-none"></div>
+
+            <div class="relative z-10 flex flex-col items-center">
+                <!-- Аватарка-эмодзи (кликабельная) -->
+                <button id="editProfileAvatarBtn" title="Нажмите, чтобы выбрать эмодзи" class="group relative w-24 h-24 sm:w-28 sm:h-28 bg-peach-50 rounded-full flex items-center justify-center text-5xl sm:text-6xl shadow-inner border-4 border-white ring-2 ring-peach-100 hover:ring-peach-400 transition-all cursor-pointer mb-4 active:scale-95">
+                    <span id="petEmoji">🐱</span>
+                    <span class="absolute bottom-0 right-0 bg-white text-peach-500 p-1.5 rounded-full shadow-md border border-peach-100 opacity-90 group-hover:scale-110 transition-transform">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                        </svg>
+                    </span>
+                </button>
+
+                <!-- Заголовок (кликабельный для редактирования) -->
+                <div class="group cursor-pointer inline-flex items-center justify-center gap-2 mb-2" id="editTitleBtn" title="Нажмите, чтобы изменить">
+                    <h1 id="petTitle" class="font-display text-2xl sm:text-3xl font-extrabold text-[#4A352A] tracking-tight">
+                        Как назовём малыша?
+                    </h1>
+                    <svg class="w-4 h-4 text-peach-400 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                    </svg>
+                </div>
+
+                <!-- Описание (кликабельное для редактирования) -->
+                <p id="petDescription" class="text-[#7B6153] text-sm sm:text-base max-w-md mx-auto leading-relaxed cursor-pointer hover:text-[#4A352A] transition-colors" title="Нажмите, чтобы изменить описание">
+                    У нас дома появился пушистый комочек счастья! Помогите выбрать для него самое лучшее имя — голосуйте или предлагайте свои варианты.
+                </p>
+
+                <button id="openEditModalBtn" class="mt-4 text-xs font-semibold text-peach-500 hover:text-peach-600 bg-peach-50 hover:bg-peach-100 px-3 py-1.5 rounded-full transition-colors">
+                    ✏️ Изменить описание или аватарку
+                </button>
+            </div>
+        </header>
+
+        <!-- Блок "Лидер голосования" -->
+        <section id="leaderCard" class="hidden mb-6 bg-gradient-to-r from-peach-400 to-peach-500 rounded-3xl p-5 text-white shadow-soft animate-fade-in">
+            <div class="flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center text-2xl shadow-inner">
+                        👑
+                    </div>
+                    <div>
+                        <p class="text-xs uppercase tracking-wider font-bold text-peach-100">Лидер голосования</p>
+                        <h2 id="leaderName" class="font-display text-2xl font-extrabold leading-tight">—</h2>
+                    </div>
+                </div>
+                <div class="text-right bg-white/15 backdrop-blur-sm px-4 py-2 rounded-2xl">
+                    <p id="leaderPercent" class="font-display text-xl font-extrabold">0%</p>
+                    <p id="leaderVotesText" class="text-xs text-peach-50 font-medium">0 голосов</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Список вариантов имён -->
+        <main class="bg-white rounded-3xl p-5 sm:p-7 shadow-soft border border-peach-100 mb-6">
+            <div class="flex items-center justify-between mb-5">
+                <h2 class="font-display text-lg sm:text-xl font-bold text-[#4A352A] flex items-center gap-2">
+                    <span>🐾 Варианты имён</span>
+                </h2>
+                <span id="totalVotesBadge" class="text-xs font-bold bg-peach-50 text-peach-600 px-3 py-1.5 rounded-full border border-peach-100">
+                    Всего голосов: 0
+                </span>
+            </div>
+
+            <!-- Состояние загрузки -->
+            <div id="loadingState" class="py-10 text-center text-[#7B6153]">
+                <div class="inline-block w-8 h-8 border-4 border-peach-100 border-t-peach-500 rounded-full animate-spin mb-3"></div>
+                <p class="text-sm font-medium">Загружаем варианты имён...</p>
+            </div>
+
+            <!-- Контейнер для карточек имён -->
+            <div id="namesList" class="space-y-3.5 hidden"></div>
+
+            <!-- Подсказка о переголосовании -->
+            <div id="userVoteInfo" class="hidden mt-5 pt-4 border-t border-peach-50 flex flex-wrap items-center justify-between gap-2 text-xs text-[#7B6153]">
+                <span>Вы проголосовали за: <strong id="userVotedName" class="text-peach-600">—</strong></span>
+                <span class="text-[#9E8577]">Можно нажать на другое имя, чтобы переголосовать</span>
+            </div>
+        </main>
+
+        <!-- Форма добавления своего варианта -->
+        <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-card border border-peach-100">
+            <h3 class="font-display text-base sm:text-lg font-bold text-[#4A352A] mb-3 flex items-center gap-2">
+                <span>✨ Предложить свой вариант</span>
+            </h3>
+            <form id="addNameForm" class="flex flex-col sm:flex-row gap-3">
+                <input 
+                    type="text" 
+                    id="newNameInput" 
+                    maxlength="24" 
+                    placeholder="Например: Пушок, Симба, Бусинка..." 
+                    class="flex-1 bg-cream border border-peach-200 focus:border-peach-400 focus:ring-2 focus:ring-peach-100 rounded-2xl px-4 py-3 text-sm sm:text-base text-[#4A352A] placeholder-[#B39B8D] outline-none transition-all"
+                    required
+                >
+                <button 
+                    type="submit" 
+                    id="addNameBtn"
+                    class="bg-mint-500 hover:bg-mint-600 text-white font-bold px-6 py-3 rounded-2xl shadow-sm transition-all active:scale-95 flex items-center justify-center gap-2 whitespace-nowrap"
+                >
+                    <span>Предложить</span>
+                    <span>➕</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- Подвал -->
+        <footer class="text-center mt-8 text-xs text-[#9E8577]">
+            Сделано с любовью для друзей 🧡 Все голоса сохраняются и обновляются мгновенно.
+        </footer>
+    </div>
+
+    <!-- Модальное окно редактирования профиля питомца -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#4A352A]/40 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-peach-100 animate-fade-in">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-display text-xl font-bold text-[#4A352A]">О питомце</h3>
+                <button id="closeModalBtn" class="text-[#9E8577] hover:text-[#4A352A] p-1 rounded-full">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="editProfileForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-[#7B6153] mb-2">Выберите аватарку</label>
+                    <div id="emojiPicker" class="grid grid-cols-6 gap-2 bg-cream p-3 rounded-2xl border border-peach-100">
+                        <!-- Эмодзи добавляются через JS -->
+                    </div>
+                </div>
+
+                <div>
+                    <label for="inputTitle" class="block text-xs font-bold uppercase tracking-wider text-[#7B6153] mb-1.5">Заголовок</label>
+                    <input type="text" id="inputTitle" maxlength="50" class="w-full bg-cream border border-peach-200 focus:border-peach-400 rounded-2xl px-4 py-2.5 text-sm text-[#4A352A] outline-none" required>
+                </div>
+
+                <div>
+                    <label for="inputDescription" class="block text-xs font-bold uppercase tracking-wider text-[#7B6153] mb-1.5">Приветствие / Описание</label>
+                    <textarea id="inputDescription" rows="3" maxlength="200" class="w-full bg-cream border border-peach-200 focus:border-peach-400 rounded-2xl px-4 py-2.5 text-sm text-[#4A352A] outline-none resize-none" required></textarea>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="button" id="cancelModalBtn" class="flex-1 bg-peach-50 hover:bg-peach-100 text-[#4A352A] font-semibold py-2.5 rounded-2xl transition-colors">
+                        Отмена
+                    </button>
+                    <button type="submit" class="flex-1 bg-peach-500 hover:bg-peach-600 text-white font-bold py-2.5 rounded-2xl shadow-sm transition-all active:scale-95">
+                        Сохранить
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase SDK & Логика приложения -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, onSnapshot, increment 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // === КОНФИГУРАЦИЯ И ИНИЦИАЛИЗАЦИЯ ===
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'pet-name-vote-default';
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Пути к коллекциям (согласно правилам безопасности)
+        const namesCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'pet_names');
+        const profileDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'pet_settings', 'profile');
+
+        // Стартовый набор имён
+        const DEFAULT_NAMES = ['Барсик', 'Персик', 'Оливер', 'Кекс', 'Луна'];
+        // Набор милых эмодзи для выбора
+        const EMOJI_OPTIONS = ['🐱', '🐶', '🐰', '🐹', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐸', '🐥'];
+
+        // Состояние приложения
+        let currentUser = null;
+        let allNames = [];
+        let currentProfile = {
+            emoji: '🐱',
+            title: 'Как назовём малыша?',
+            description: 'У нас дома появился пушистый комочек счастья! Помогите выбрать для него самое лучшее имя — голосуйте или предлагайте свои варианты.'
+        };
+        let selectedEmojiInModal = '🐱';
+        let isVoting = false;
+
+        // Ключ для сохранения выбора пользователя в localStorage
+        const STORAGE_KEY = `pet_vote_choice_${appId}`;
+
+        // DOM-элементы
+        const loadingState = document.getElementById('loadingState');
+        const namesListEl = document.getElementById('namesList');
+        const totalVotesBadge = document.getElementById('totalVotesBadge');
+        const leaderCard = document.getElementById('leaderCard');
+        const leaderNameEl = document.getElementById('leaderName');
+        const leaderPercentEl = document.getElementById('leaderPercent');
+        const leaderVotesTextEl = document.getElementById('leaderVotesText');
+        const userVoteInfo = document.getElementById('userVoteInfo');
+        const userVotedNameEl = document.getElementById('userVotedName');
+
+        // === ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ===
+
+        // Склонение слова "голос"
+        function getVotesWord(count) {
+            const abs = Math.abs(count) % 100;
+            const n1 = abs % 10;
+            if (abs > 10 && abs < 20) return 'голосов';
+            if (n1 > 1 && n1 < 5) return 'голоса';
+            if (n1 === 1) return 'голос';
+            return 'голосов';
+        }
+
+        // Показ всплывающего уведомления (Toast)
+        let toastTimeout;
+        function showToast(message, icon = '✅') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2600);
+        }
+
+        // Экранирование HTML для безопасности
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Получение текущего голоса с этого устройства
+        function getSavedVoteId() {
+            try {
+                return localStorage.getItem(STORAGE_KEY);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function setSavedVoteId(id) {
+            try {
+                if (id) localStorage.setItem(STORAGE_KEY, id);
+                else localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {
+                console.warn('localStorage недоступен');
+            }
+        }
+
+        // === РАБОТА С FIRESTORE ===
+
+        // Инициализация стартовых данных, если база пуста
+        async function seedInitialDataIfNeeded() {
+            if (!currentUser) return;
+            try {
+                // Проверяем имена
+                const snap = await getDocs(namesCollectionRef);
+                if (snap.empty) {
+                    for (const name of DEFAULT_NAMES) {
+                        await addDoc(namesCollectionRef, {
+                            name,
+                            votes: 0,
+                            createdAt: Date.now()
+                        });
+                    }
+                }
+                // Проверяем профиль
+                const profSnap = await getDoc(profileDocRef);
+                if (!profSnap.exists()) {
+                    await setDoc(profileDocRef, currentProfile);
+                }
+            } catch (err) {
+                console.error('Ошибка при инициализации данных:', err);
+            }
+        }
+
+        // Подписка на изменения в реальном времени
+        function subscribeToData() {
+            if (!currentUser) return;
+
+            // Слушаем изменения профиля питомца
+            onSnapshot(profileDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    currentProfile = { ...currentProfile, ...docSnap.data() };
+                    renderProfile();
+                }
+            }, (err) => {
+                console.error('Ошибка подписки на профиль:', err);
+            });
+
+            // Слушаем изменения списка имён
+            onSnapshot(namesCollectionRef, (querySnapshot) => {
+                const items = [];
+                querySnapshot.forEach((docSnap) => {
+                    items.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                // Сортируем в памяти: сначала по количеству голосов (по убыванию), затем по алфавиту
+                items.sort((a, b) => {
+                    const diff = (b.votes || 0) - (a.votes || 0);
+                    if (diff !== 0) return diff;
+                    return (a.name || '').localeCompare(b.name || '', 'ru');
+                });
+                allNames = items;
+                renderNames();
+            }, (err) => {
+                console.error('Ошибка подписки на список имён:', err);
+                showToast('Не удалось загрузить голоса', '⚠️');
+            });
+        }
+
+        // === ОТРИСОВКА ИНТЕРФЕЙСА ===
+
+        function renderProfile() {
+            document.getElementById('petEmoji').textContent = currentProfile.emoji || '🐱';
+            document.getElementById('petTitle').textContent = currentProfile.title || 'Как назовём малыша?';
+            document.getElementById('petDescription').textContent = currentProfile.description || '';
+        }
+
+        function renderNames() {
+            loadingState.classList.add('hidden');
+            namesListEl.classList.remove('hidden');
+
+            const totalVotes = allNames.reduce((sum, item) => sum + (item.votes || 0), 0);
+            totalVotesBadge.textContent = `Всего голосов: ${totalVotes}`;
+
+            const savedVoteId = getSavedVoteId();
+            let userVotedItem = null;
+
+            // Блок лидера
+            if (totalVotes > 0 && allNames.length > 0) {
+                const leader = allNames[0];
+                const leaderPct = Math.round(((leader.votes || 0) / totalVotes) * 100);
+                leaderCard.classList.remove('hidden');
+                leaderNameEl.textContent = leader.name;
+                leaderPercentEl.textContent = `${leaderPct}%`;
+                leaderVotesTextEl.textContent = `${leader.votes || 0} ${getVotesWord(leader.votes || 0)}`;
+            } else {
+                leaderCard.classList.add('hidden');
+            }
+
+            // Отрисовка списка карточек
+            namesListEl.innerHTML = '';
+            allNames.forEach((item) => {
+                const votes = item.votes || 0;
+                const percent = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
+                const isUserChoice = savedVoteId === item.id;
+                const isLeader = totalVotes > 0 && votes === (allNames[0]?.votes || 0);
+
+                if (isUserChoice) userVotedItem = item;
+
+                const card = document.createElement('div');
+                card.className = `relative overflow-hidden rounded-2xl border-2 p-3.5 sm:p-4 transition-all duration-300 ${
+                    isUserChoice 
+                        ? 'border-peach-400 bg-peach-50/60 shadow-sm' 
+                        : 'border-peach-100 bg-cream/60 hover:border-peach-200 hover:bg-peach-50/30'
+                }`;
+
+                card.innerHTML = `
+                    <!-- Фоновый прогресс-бар -->
+                    <div 
+                        class="progress-bar-fill absolute inset-y-0 left-0 ${isUserChoice ? 'bg-peach-100/80' : 'bg-mint-100/60'} pointer-events-none" 
+                        style="width: ${percent}%;"
+                    ></div>
+
+                    <div class="relative z-10 flex items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2">
+                                <span class="font-display font-bold text-base sm:text-lg text-[#4A352A] truncate">
+                                    ${escapeHtml(item.name)}
+                                </span>
+                                ${isLeader ? '<span title="Лидер" class="text-sm">👑</span>' : ''}
+                                ${isUserChoice ? '<span class="text-[10px] uppercase font-bold tracking-wider bg-peach-500 text-white px-2 py-0.5 rounded-full">Ваш выбор</span>' : ''}
+                            </div>
+                            <div class="flex items-center gap-2 text-xs text-[#7B6153] font-medium mt-0.5">
+                                <span class="font-bold text-[#4A352A]">${percent}%</span>
+                                <span>•</span>
+                                <span>${votes} ${getVotesWord(votes)}</span>
+                            </div>
+                        </div>
+
+                        <button 
+                            data-id="${item.id}" 
+                            class="vote-btn relative flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-sm transition-all active:scale-90 ${
+                                isUserChoice 
+                                    ? 'bg-peach-500 text-white shadow-sm hover:bg-peach-600' 
+                                    : 'bg-white text-[#4A352A] border border-peach-200 hover:border-peach-400 hover:text-peach-600 shadow-sm'
+                            }"
+                        >
+                            <span>${isUserChoice ? '❤️' : '🤍'}</span>
+                            <span class="hidden sm:inline">${isUserChoice ? 'Выбрано' : 'Голосовать'}</span>
+                        </button>
+                    </div>
+                `;
+
+                const btn = card.querySelector('.vote-btn');
+                btn.addEventListener('click', (e) => handleVote(item, e.currentTarget));
+                namesListEl.appendChild(card);
+            });
+
+            // Информация о выборе пользователя
+            if (userVotedItem) {
+                userVoteInfo.classList.remove('hidden');
+                userVotedNameEl.textContent = userVotedItem.name;
+            } else {
+                userVoteInfo.classList.add('hidden');
+            }
+        }
+
+        // === ДЕЙСТВИЯ ПОЛЬЗОВАТЕЛЯ ===
+
+        // Голосование (с защитой от случайного двойного клика и возможностью переголосовать)
+        async function handleVote(targetItem, btnEl) {
+            if (!currentUser || isVoting) return;
+            isVoting = true;
+
+            const savedVoteId = getSavedVoteId();
+            const targetRef = doc(db, 'artifacts', appId, 'public', 'data', 'pet_names', targetItem.id);
+
+            try {
+                if (savedVoteId === targetItem.id) {
+                    // Отмена своего голоса
+                    if ((targetItem.votes || 0) > 0) {
+                        await updateDoc(targetRef, { votes: increment(-1) });
+                    }
+                    setSavedVoteId(null);
+                    showToast(`Голос за «${targetItem.name}» отменён`, '↩️');
+                } else {
+                    // Если ранее голосовал за другое имя — снимаем старый голос
+                    if (savedVoteId) {
+                        const prevItem = allNames.find(i => i.id === savedVoteId);
+                        if (prevItem && (prevItem.votes || 0) > 0) {
+                            const prevRef = doc(db, 'artifacts', appId, 'public', 'data', 'pet_names', savedVoteId);
+                            await updateDoc(prevRef, { votes: increment(-1) });
+                        }
+                    }
+                    // Добавляем новый голос
+                    await updateDoc(targetRef, { votes: increment(1) });
+                    setSavedVoteId(targetItem.id);
+                    spawnHeart(btnEl);
+                    showToast(`Вы проголосовали за «${targetItem.name}»!`, '🧡');
+                }
+            } catch (err) {
+                console.error('Ошибка при голосовании:', err);
+                showToast('Не удалось сохранить голос', '⚠️');
+            } finally {
+                isVoting = false;
+            }
+        }
+
+        // Анимация всплывающего сердечка при голосовании
+        function spawnHeart(targetEl) {
+            const heart = document.createElement('span');
+            heart.textContent = '🧡';
+            heart.className = 'absolute -top-2 left-1/2 -translate-x-1/2 text-lg pointer-events-none animate-float-up z-20';
+            targetEl.appendChild(heart);
+            setTimeout(() => heart.remove(), 650);
+        }
+
+        // Добавление нового имени
+        document.getElementById('addNameForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            const input = document.getElementById('newNameInput');
+            const rawName = input.value.trim();
+            if (!rawName) return;
+
+            // Делаем первую букву заглавной
+            const formattedName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+
+            // Проверка на дубликаты
+            const exists = allNames.some(i => i.name.toLowerCase() === formattedName.toLowerCase());
+            if (exists) {
+                showToast(`Имя «${formattedName}» уже есть в списке!`, 'ℹ️');
+                return;
+            }
+
+            const btn = document.getElementById('addNameBtn');
+            btn.disabled = true;
+
+            try {
+                await addDoc(namesCollectionRef, {
+                    name: formattedName,
+                    votes: 0,
+                    createdAt: Date.now()
+                });
+                input.value = '';
+                showToast(`Добавлено имя «${formattedName}»!`, '✨');
+            } catch (err) {
+                console.error('Ошибка добавления имени:', err);
+                showToast('Не удалось добавить имя', '⚠️');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // Копирование ссылки
+        document.getElementById('shareBtn').addEventListener('click', () => {
+            const url = window.location.href;
+            const tempInput = document.createElement('input');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('Ссылка скопирована!', '🔗');
+            } catch (err) {
+                showToast('Скопируйте ссылку из адресной строки', 'ℹ️');
+            }
+            document.body.removeChild(tempInput);
+        });
+
+        // === МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ ПРОФИЛЯ ===
+        const editModal = document.getElementById('editModal');
+        const emojiPicker = document.getElementById('emojiPicker');
+        const inputTitle = document.getElementById('inputTitle');
+        const inputDescription = document.getElementById('inputDescription');
+
+        function renderEmojiPicker() {
+            emojiPicker.innerHTML = '';
+            EMOJI_OPTIONS.forEach(emoji => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = emoji;
+                btn.className = `text-2xl p-2 rounded-xl transition-all hover:scale-110 ${
+                    selectedEmojiInModal === emoji 
+                        ? 'bg-peach-100 ring-2 ring-peach-400 scale-105' 
+                        : 'bg-white hover:bg-peach-50'
+                }`;
+                btn.addEventListener('click', () => {
+                    selectedEmojiInModal = emoji;
+                    renderEmojiPicker();
+                });
+                emojiPicker.appendChild(btn);
+            });
+        }
+
+        function openEditModal() {
+            selectedEmojiInModal = currentProfile.emoji || '🐱';
+            inputTitle.value = currentProfile.title || '';
+            inputDescription.value = currentProfile.description || '';
+            renderEmojiPicker();
+            editModal.classList.remove('hidden');
+            editModal.classList.add('flex');
+        }
+
+        function closeEditModal() {
+            editModal.classList.add('hidden');
+            editModal.classList.remove('flex');
+        }
+
+        document.getElementById('editProfileAvatarBtn').addEventListener('click', openEditModal);
+        document.getElementById('editTitleBtn').addEventListener('click', openEditModal);
+        document.getElementById('petDescription').addEventListener('click', openEditModal);
+        document.getElementById('openEditModalBtn').addEventListener('click', openEditModal);
+        document.getElementById('closeModalBtn').addEventListener('click', closeEditModal);
+        document.getElementById('cancelModalBtn').addEventListener('click', closeEditModal);
+
+        editModal.addEventListener('click', (e) => {
+            if (e.target === editModal) closeEditModal();
+        });
+
+        document.getElementById('editProfileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            const newProfile = {
+                emoji: selectedEmojiInModal,
+                title: inputTitle.value.trim() || 'Как назовём малыша?',
+                description: inputDescription.value.trim()
+            };
+
+            try {
+                await setDoc(profileDocRef, newProfile);
+                closeEditModal();
+                showToast('Информация обновлена!', '🐾');
+            } catch (err) {
+                console.error('Ошибка обновления профиля:', err);
+                showToast('Не удалось сохранить изменения', '⚠️');
+            }
+        });
+
+        // === ЗАПУСК ПРИЛОЖЕНИЯ ===
+        async function initApp() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                await seedInitialDataIfNeeded();
+                subscribeToData();
+            } catch (error) {
+                console.error('Ошибка авторизации:', error);
+                loadingState.innerHTML = `<p class="text-red-500 text-sm">Ошибка подключения к базе данных. Попробуйте обновить страницу.</p>`;
+            }
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
